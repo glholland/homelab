@@ -8,3 +8,4 @@ resources:
   - github-app-secret.yaml
   - harbor-push-secret.yaml
   - repository.yaml
+  - repository-uslaw-plainly.yaml

@@ -4,10 +4,10 @@ metadata:
   name: argocd-application-controller-apps
 rules:
   - apiGroups: [""]
-    resources: ["services", "secrets", "serviceaccounts"]
+    resources: ["services", "secrets", "serviceaccounts", "configmaps", "persistentvolumeclaims"]
     verbs: ["get", "list", "watch", "create", "update", "patch", "delete"]
   - apiGroups: ["apps"]
-    resources: ["deployments", "daemonsets"]
+    resources: ["deployments", "daemonsets", "statefulsets"]
     verbs: ["get", "list", "watch", "create", "update", "patch", "delete"]
   - apiGroups: ["batch"]
     resources: ["jobs", "cronjobs"]
@@ -22,7 +22,7 @@ rules:
     resources: ["ipaddresspools", "l2advertisements"]
     verbs: ["get", "list", "watch", "create", "update", "patch", "delete"]
   - apiGroups: ["networking.k8s.io"]
-    resources: ["ingressclasses", "ingresses"]
+    resources: ["ingressclasses", "ingresses", "networkpolicies"]
     verbs: ["get", "list", "watch", "create", "update", "patch", "delete"]
   - apiGroups: ["tailscale.com"]
     resources: ["connectors"]
@@ -43,8 +43,14 @@ rules:
     resources: ["ingresscontrollers"]
     verbs: ["get", "list", "watch", "create", "update", "patch", "delete"]
   - apiGroups: ["rbac.authorization.k8s.io"]
-    resources: ["clusterrolebindings"]
+    resources: ["clusterrolebindings", "rolebindings"]
     verbs: ["get", "list", "watch", "create", "update", "patch", "delete"]
+  # Lets an app bind an SCC to its own ServiceAccount (uslaw-plainly's milvus SA -> nonroot-v2)
+  # without the controller itself holding `use` on that SCC.
+  - apiGroups: ["rbac.authorization.k8s.io"]
+    resources: ["clusterroles"]
+    resourceNames: ["system:openshift:scc:nonroot-v2"]
+    verbs: ["bind"]
 ---
 apiVersion: rbac.authorization.k8s.io/v1
 kind: ClusterRoleBinding

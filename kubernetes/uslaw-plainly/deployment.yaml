@@ -1,0 +1,64 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: uslaw-plainly
+  labels:
+    app.kubernetes.io/name: uslaw-plainly
+spec:
+  replicas: 1                # SQLite single writer + in-process bill-sync/ingest threads
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: uslaw-plainly
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: uslaw-plainly
+    spec:
+      automountServiceAccountToken: false
+      # restricted-v2 assigns the uid and fsGroup; the image works under any uid in group 0.
+      containers:
+        - name: app
+          image: uslaw-plainly
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 8000
+          env:
+            - { name: TZ, value: "America/Detroit" }
+          envFrom:
+            - configMapRef:
+                name: uslaw-plainly
+            - secretRef:
+                name: uslaw-plainly
+          # /readyz = SQLite opens and Milvus answers; /healthz = process alive.
+          readinessProbe:
+            httpGet: { path: /readyz, port: http }
+            periodSeconds: 10
+            timeoutSeconds: 15
+          livenessProbe:
+            httpGet: { path: /healthz, port: http }
+            initialDelaySeconds: 30
+            periodSeconds: 30
+            failureThreshold: 5
+          resources:
+            requests: { cpu: 500m, memory: 2Gi }
+            limits: { cpu: "4", memory: 4Gi }
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            runAsNonRoot: true
+            capabilities:
+              drop: ["ALL"]
+            seccompProfile:
+              type: RuntimeDefault
+          volumeMounts:
+            - { name: data, mountPath: /data }
+            - { name: tmp, mountPath: /tmp }
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: uslaw-data
+        - name: tmp
+          emptyDir: {}

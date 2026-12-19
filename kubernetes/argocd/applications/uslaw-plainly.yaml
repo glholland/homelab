@@ -1,0 +1,25 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: uslaw-plainly
+  namespace: openshift-gitops
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/glholland/homelab
+    targetRevision: main
+    path: kubernetes/uslaw-plainly
+    plugin:
+      name: kustomize-avp
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: uslaw-plainly
+  # Manual sync to start (argocd/README.md): review the rendered diff, sync by hand, and flip to
+  # automated selfHeal once it has run cleanly for a while. StatefulSet PVCs are never pruned by Argo.
+  syncPolicy:
+    retry:
+      limit: 10
+      backoff:
+        duration: 30s
+        factor: 2
+        maxDuration: 10m

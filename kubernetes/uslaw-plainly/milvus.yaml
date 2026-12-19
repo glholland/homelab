@@ -1,0 +1,89 @@
+# Milvus standalone (same as the app repo's compose file). No login of its own: networkpolicy.yaml keeps
+# it reachable only from inside this namespace.
+apiVersion: v1
+kind: Service
+metadata:
+  name: milvus
+  labels:
+    app.kubernetes.io/name: milvus
+spec:
+  selector:
+    app.kubernetes.io/name: milvus
+  ports:
+    - { name: grpc, port: 19530, targetPort: grpc }
+    - { name: metrics, port: 9091, targetPort: metrics }
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: milvus
+  labels:
+    app.kubernetes.io/name: milvus
+spec:
+  serviceName: milvus
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: milvus
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: milvus
+    spec:
+      serviceAccountName: milvus   # nonroot-v2, see rbac.yaml
+      automountServiceAccountToken: false
+      securityContext:
+        # The image's own milvus user; any other uid can't read /milvus/configs.
+        runAsUser: 999
+        runAsGroup: 999
+        runAsNonRoot: true
+        fsGroup: 999
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: milvus
+          image: milvusdb/milvus:v3.0.8
+          args: ["milvus", "run", "standalone"]
+          env:
+            - { name: ETCD_ENDPOINTS, value: "etcd:2379" }
+            - { name: MINIO_ADDRESS, value: "minio:9000" }
+            - { name: MINIO_REGION, value: us-east-1 }
+            # Milvus reads minio.accessKeyID / minio.secretAccessKey from these
+            - name: MINIO_ACCESSKEYID
+              valueFrom: { secretKeyRef: { name: uslaw-minio, key: MINIO_ROOT_USER } }
+            - name: MINIO_SECRETACCESSKEY
+              valueFrom: { secretKeyRef: { name: uslaw-minio, key: MINIO_ROOT_PASSWORD } }
+          ports:
+            - { name: grpc, containerPort: 19530 }
+            - { name: metrics, containerPort: 9091 }
+          startupProbe:
+            httpGet: { path: /healthz, port: metrics }
+            periodSeconds: 10
+            failureThreshold: 30
+          livenessProbe:
+            httpGet: { path: /healthz, port: metrics }
+            periodSeconds: 30
+            timeoutSeconds: 20
+            failureThreshold: 3
+          readinessProbe:
+            httpGet: { path: /healthz, port: metrics }
+            periodSeconds: 15
+            timeoutSeconds: 10
+          resources:
+            requests: { cpu: "1", memory: 4Gi }
+            limits: { memory: 8Gi }
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
+          volumeMounts:
+            - { name: data, mountPath: /var/lib/milvus }
+  volumeClaimTemplates:
+    - metadata:
+        name: data
+      spec:
+        accessModes: [ReadWriteOnce]
+        storageClassName: rook-ceph-block
+        resources:
+          requests:
+            storage: 20Gi
