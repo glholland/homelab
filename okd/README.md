@@ -30,13 +30,13 @@ sudo yum install -y kubectl
 Download, extract, and move to bin
 
 ```bash
-wget https://github.com/okd-project/okd/releases/download/4.22.0-okd-scos.0/openshift-install-linux-4.22.0-okd-scos.0.tar.gz -O /tmp/openshift-install.tar.gz
+wget https://github.com/okd-project/okd/releases/download/5.0.0-okd-scos.10/openshift-install-linux-5.0.0-okd-scos.10.tar.gz -O /tmp/openshift-install.tar.gz
 
 tar xzf /tmp/openshift-install.tar.gz -C ~/bin
 ```
 
 ```bash
-wget https://github.com/okd-project/okd/releases/download/4.22.0-okd-scos.0/openshift-client-linux-4.22.0-okd-scos.0.tar.gz -O /tmp/openshift-client.tar.gz
+wget https://github.com/okd-project/okd/releases/download/5.0.0-okd-scos.10/openshift-client-linux-5.0.0-okd-scos.10.tar.gz -O /tmp/openshift-client.tar.gz
 
 tar xzf /tmp/openshift-client.tar.gz -C ~/bin
 ```
