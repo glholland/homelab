@@ -8,6 +8,7 @@ spec:
   channel: stable-5.0
   clusterID: a5b616a6-0ba8-4548-b6eb-77cc5decf47a
   desiredUpdate:
+    force: true
     image: registry.ci.openshift.org/origin/release-5-scos@sha256:5832475ad52f70942c95a0cca021b9d86847fd9a6c95f3aa75a47bee7ae50aaf
     version: 5.0.0-okd-scos.10
   upstream: https://amd64.origin.releases.ci.openshift.org/graph
