@@ -8,7 +8,7 @@ Live at https://uslaw.garrettholland.com (LAN only, external-dns to Pi-hole).
 
 ## What runs
 
-| Pod | Image | SCC | Volume (`rook-ceph-block`) |
+| Pod | Image | SCC | Volume (`truenas-nfs-retain`) |
 |---|---|---|---|
 | `uslaw-plainly` (Deployment, 1 replica, `Recreate`) | `harbor.lab.garrettholland.com/library/uslaw-plainly:<sha>` | `restricted-v2` | `uslaw-data` 20Gi: SQLite, USLM XML, saved settings/summaries |
 | `milvus-0` | `milvusdb/milvus:v3.0.8` standalone | `nonroot-v2` (uid 999) | 20Gi |
@@ -47,6 +47,8 @@ To roll out a build, bump `newTag` in `kustomization.yaml` to the commit SHA and
 6. Open the Setup tab, enter the admin token (`gcloud secrets versions access latest --secret=uslaw-admin-token`), and pick the AI provider. The US Code titles in `AUTO_INGEST_TITLES` start indexing on first boot; progress is on the Setup tab.
 
 ## Notes
+
+- **Storage is NFS for now.** The cluster has no block storage class (Rook/Ceph isn't installed), so all four volumes are on `truenas-nfs-retain`. etcd and SQLite would rather have block storage; vectors and US Code text rebuild from public sources, but snapshot the `uslaw-data` dataset on TrueNAS for the saved settings and bill summaries. Volumes are `Retain`, so deleting PVCs leaves the data on TrueNAS. Changing a StatefulSet's storage class later means deleting the StatefulSet and its PVCs and re-syncing.
 
 - **One replica only.** SQLite has a single writer and the bill-sync/index threads run in-process.
 - **Milvus runs as uid 999** through `nonroot-v2` on its own `milvus` ServiceAccount (`rbac.yaml`). Its image keeps `/milvus/configs` and `/milvus/lib` at mode 754, so restricted-v2's random uid can't read them. That's narrower than `anyuid`: still non-root, caps dropped.
