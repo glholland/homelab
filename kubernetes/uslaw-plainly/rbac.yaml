@@ -1,0 +1,22 @@
+# Milvus's image only works as its own uid 999 (/milvus/configs and /milvus/lib are mode 754), so the
+# restricted-v2 SCC's random uid can't start it. nonroot-v2 allows a fixed non-root uid and nothing more
+# (no root, caps still dropped) -- narrower than the anyuid that haven/media use. App, etcd and MinIO stay
+# on restricted-v2 with the default ServiceAccount.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: milvus
+automountServiceAccountToken: false
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: system:openshift:scc:nonroot-v2
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: system:openshift:scc:nonroot-v2
+subjects:
+  - kind: ServiceAccount
+    name: milvus
+    namespace: uslaw-plainly

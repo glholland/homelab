@@ -1,0 +1,17 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: uslaw-plainly
+data:
+  MILVUS_URL: http://milvus:19530
+  MILVUS_DB: uslaw
+  EMBEDDING_PROVIDER: local
+  # US Code titles indexed (or resumed) on start: "all" or a list. Title 42 alone is ~23k chunks,
+  # roughly 20 min of local embedding at the 4-CPU limit. More can be added from the Setup tab later.
+  AUTO_INGEST_TITLES: "5,18,26,29,42"
+  BILL_SYNC_MINUTES: "45"
+  BILL_ENRICH_PER_HOUR: "1000"
+  BILL_SYNC_CONGRESSES: "1"
+  # AI provider: pick it on the Setup tab (saved in /data, overrides these). For LM Studio on the LAN,
+  # openai_compatible + http://<pc ip>:1234/v1 with "serve on local network" on; for in-cluster ollama,
+  # http://ollama.ollama.svc:11434/v1 once its GPU node is back.

@@ -1,0 +1,30 @@
+# Milvus, etcd and MinIO have no auth worth the name, so nothing outside this namespace reaches them.
+# The app also takes traffic from the OpenShift router (host-network router pods are matched by the
+# policy-group label OKD puts on their namespace).
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-same-namespace
+spec:
+  podSelector: {}
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - podSelector: {}
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-from-router
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: uslaw-plainly
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              policy-group.network.openshift.io/ingress: ""
+      ports:
+        - { port: 8000, protocol: TCP }

@@ -1,0 +1,11 @@
+# App repo (private). Its .tekton/build-and-push.yaml builds the image into Harbor
+# (library/uslaw-plainly:<commit sha>) on pushes to main; build-test.yaml builds PRs without pushing.
+# Needs the PAC GitHub App installed on glholland/us-legislation-for-laypeople too. git-clone gets a
+# per-run token from PAC ({{ git_auth_secret }}), so no PAT is stored for the private repo.
+apiVersion: pipelinesascode.tekton.dev/v1alpha1
+kind: Repository
+metadata:
+  name: us-legislation-for-laypeople
+  namespace: tekton-ci
+spec:
+  url: "https://github.com/glholland/us-legislation-for-laypeople"

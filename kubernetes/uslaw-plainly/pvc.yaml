@@ -1,0 +1,12 @@
+# SQLite (US Code text + FTS, bill catalog, saved summaries and AI settings) and the downloaded USLM XML.
+# Ceph block, not NFS: SQLite over NFS isn't safe. Milvus/etcd/MinIO volumes are volumeClaimTemplates.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: uslaw-data
+spec:
+  accessModes: [ReadWriteOnce]
+  storageClassName: rook-ceph-block
+  resources:
+    requests:
+      storage: 20Gi

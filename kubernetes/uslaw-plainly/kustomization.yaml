@@ -1,0 +1,29 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+# US Law, Plainly (github.com/glholland/us-legislation-for-laypeople, private): plain-language
+# summaries of bills and the US Code, with Milvus as the vector DB. Adapted from that repo's generic
+# deploy/kubernetes example for OKD. See README.md.
+namespace: uslaw-plainly
+labels:
+  - pairs:
+      app.kubernetes.io/part-of: uslaw-plainly
+resources:
+  - namespace.yaml
+  - rbac.yaml
+  - secret.yaml
+  - configmap.yaml
+  - pvc.yaml
+  - deployment.yaml
+  - service.yaml
+  - milvus.yaml
+  - etcd.yaml
+  - minio.yaml
+  - networkpolicy.yaml
+  - certificate.yaml
+  - ingress.yaml
+images:
+  # Built by the app repo's .tekton/build-and-push.yaml on every push to main, tagged with the commit SHA.
+  # Bump newTag to roll out a new build.
+  - name: uslaw-plainly
+    newName: harbor.lab.garrettholland.com/library/uslaw-plainly
+    newTag: SET-TO-FIRST-BUILD-SHA
